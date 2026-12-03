@@ -103,7 +103,6 @@ export class AudioEngine extends EventTarget {
     const track = this.getTrack(id);
     if (!track) return;
     track.gain = Math.max(0, Math.min(2, Number(gain) || 0));
-    this._emit("trackschange", { tracks: this.tracks });
   }
 
   setTrackMuted(id, muted) {
@@ -257,8 +256,8 @@ export class AudioEngine extends EventTarget {
     const track = this.getTrack(id);
     const { start, end } = this.selection;
     if (!track || end <= start) return false;
-    const a = Math.floor(start * track.buffer.sampleRate);
-    const b = Math.floor(end * track.buffer.sampleRate);
+    const a = Math.min(track.buffer.length, Math.floor(start * track.buffer.sampleRate));
+    const b = Math.min(track.buffer.length, Math.floor(end * track.buffer.sampleRate));
     const length = Math.max(0, b - a);
     if (!length) return false;
     const copy = this.context.createBuffer(track.buffer.numberOfChannels, length, track.buffer.sampleRate);

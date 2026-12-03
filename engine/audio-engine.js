@@ -131,7 +131,7 @@ export class AudioEngine extends EventTarget {
     if (!track) return [];
     if (!track._peakCache) {
       const channel = track.buffer.getChannelData(0);
-      const baseCount = Math.max(256, Math.min(4096, Math.ceil(channel.length / 2048)));
+      const baseCount = Math.min(channel.length, Math.max(256, Math.min(4096, Math.ceil(channel.length / 2048))));
       const block = Math.max(1, Math.floor(channel.length / baseCount));
       const cache = new Array(baseCount);
       for (let i = 0; i < baseCount; i++) {

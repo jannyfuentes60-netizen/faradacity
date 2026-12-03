@@ -5,10 +5,10 @@ Faradacity is an independent project exploring a modern browser-based audio edit
 ## Current status
 
 - [x] Professional responsive landing page
-- [x] Animated Canvas particle background
+- [x] Subtle animated Canvas particle background
 - [x] Reduced-motion support
-- [x] Responsive Liquid Glass-inspired visual system
-- [x] Studio entry placeholder
+- [x] Dark charcoal and purple visual identity
+- [x] Responsive studio entry placeholder
 - [ ] Audacity core integration through WebAssembly
 - [ ] Browser audio I/O adaptation
 - [ ] Editing, effects, project saving and export validation

@@ -10,6 +10,7 @@ export class AudioEngine extends EventTarget {
   constructor({ maxHistory = 25 } = {}) {
     super();
     this.context = null;
+    this.dsp = null;
     this.tracks = [];
     this.selection = { start: 0, end: 0 };
     this.playhead = 0;
@@ -22,6 +23,19 @@ export class AudioEngine extends EventTarget {
     this.history = [];
     this.maxHistory = maxHistory;
     this._lastProgress = 0;
+  }
+
+  async enableWasm() {
+    try {
+      const { loadDspWasm } = await import("./wasm-adapter.js");
+      this.dsp = await loadDspWasm();
+      this._emit("enginebackend", { backend: "wasm" });
+      return true;
+    } catch (error) {
+      this.dsp = null;
+      this._emit("enginebackend", { backend: "javascript", reason: error.message });
+      return false;
+    }
   }
 
   async _audioContext() {
@@ -339,7 +353,8 @@ export class AudioEngine extends EventTarget {
     const factor = Math.max(0, Math.min(8, Number(gain) || 0));
     for (let c = 0; c < track.buffer.numberOfChannels; c++) {
       const data = track.buffer.getChannelData(c);
-      for (let i = 0; i < data.length; i++) data[i] *= factor;
+      if (this.dsp) this.dsp.gain(data, factor);
+      else for (let i = 0; i < data.length; i++) data[i] *= factor;
     }
     this._emit("trackschange", { tracks: this.tracks });
     return true;
@@ -351,7 +366,7 @@ export class AudioEngine extends EventTarget {
     let peak = 0;
     for (let c = 0; c < track.buffer.numberOfChannels; c++) {
       const data = track.buffer.getChannelData(c);
-      for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
+      peak = Math.max(peak, this.dsp ? this.dsp.peak(data) : data.reduce((max, value) => Math.max(max, Math.abs(value)), 0));
     }
     if (!peak) return false;
     return this.applyGain(id, Math.max(0, Math.min(1, target)) / peak);
@@ -369,7 +384,8 @@ export class AudioEngine extends EventTarget {
     for (let c = 0; c < track.buffer.numberOfChannels; c++) {
       const data = track.buffer.getChannelData(c);
       const length = b - a;
-      for (let i = a; i < b; i++) {
+      if (this.dsp) this.dsp.fade(data.subarray(a, b), direction === "in");
+      else for (let i = a; i < b; i++) {
         const progress = length <= 1 ? 1 : (i - a) / (length - 1);
         data[i] *= direction === "out" ? 1 - progress : progress;
       }
@@ -388,10 +404,8 @@ export class AudioEngine extends EventTarget {
       if (track.muted) continue;
       for (let c = 0; c < channels; c++) {
         const input = track.buffer.getChannelData(Math.min(c, track.buffer.numberOfChannels - 1));
-        const offset = Math.round((rate - track.buffer.sampleRate) === 0 ? 0 : 0);
         const count = Math.min(input.length, length);
         for (let i = 0; i < count; i++) mix[c][i] += input[i] * track.gain;
-        void offset;
       }
     }
     const bytesPerSample = bitDepth === 24 ? 3 : 2;

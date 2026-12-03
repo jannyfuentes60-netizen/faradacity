@@ -1,30 +1,21 @@
 # Faradacity
 
-Faradacity is an independent project exploring a modern browser-based audio editor.
+Proyecto independiente que explora una experiencia web de edición de audio con identidad propia.
 
-## Current status
+## Estado actual
+- Landing page responsive con identidad oscura y violeta.
+- Página de entrada del estudio en `/studio/`.
+- El editor y el motor de audio todavía no están integrados.
+- La interfaz de la landing es conceptual; no representa funciones de edición operativas.
 
-- [x] Professional responsive landing page
-- [x] Subtle animated Canvas particle background
-- [x] Reduced-motion support
-- [x] Dark charcoal and purple visual identity
-- [x] Responsive studio entry placeholder
-- [ ] Audacity core integration through WebAssembly
-- [ ] Browser audio I/O adaptation
-- [ ] Editing, effects, project saving and export validation
+## Estructura
+- `index.html`: landing principal.
+- `styles.css`: sistema visual y estilos responsive.
+- `script.js`: partículas de fondo y detalles de interfaz.
+- `studio/index.html`: página provisional del estudio.
 
-**Important:** the studio page is currently a placeholder. The original Audacity engine has not yet been ported or integrated.
+## Publicación
+GitHub Pages debe apuntar a la rama `main` y a la carpeta `/ (root)`.
 
-## Structure
-
-- `index.html`, `styles.css`, `script.js`: public landing page
-- `studio/index.html`: temporary studio entry page
-- `audacity-core/`: planned location for the upstream engine and integration work
-
-## Deployment
-
-The site is static and can be deployed with GitHub Pages or another static hosting provider. The repository root is the site directory.
-
-## Open-source notices
-
-The planned audio engine integration is based on Audacity. Before distributing a modified or compiled version, include the applicable GPL license texts, copyright notices, source-code offer/access, and notices for all bundled dependencies. The landing page itself is a separate project component.
+## Hoja de ruta
+La meta técnica es adaptar e integrar el motor de audio de Audacity para ejecutarlo en navegador mediante WebAssembly/Emscripten. Esto requiere adaptar dependencias, entrada/salida de audio, sistema de archivos y compilación. Deben respetarse GPL y las licencias de todos los componentes distribuidos.

@@ -129,19 +129,36 @@ export class AudioEngine extends EventTarget {
   getPeaks(id, buckets = 1200) {
     const track = this.getTrack(id);
     if (!track) return [];
-    const buffer = track.buffer;
-    const channel = buffer.getChannelData(0);
-    const count = Math.max(1, Math.min(Math.floor(buckets), channel.length));
-    const block = Math.max(1, Math.floor(channel.length / count));
+    if (!track._peakCache) {
+      const channel = track.buffer.getChannelData(0);
+      const baseCount = Math.max(256, Math.min(4096, Math.ceil(channel.length / 2048)));
+      const block = Math.max(1, Math.floor(channel.length / baseCount));
+      const cache = new Array(baseCount);
+      for (let i = 0; i < baseCount; i++) {
+        const from = i * block;
+        const to = Math.min(channel.length, from + block);
+        let min = 1, max = -1;
+        for (let j = from; j < to; j++) {
+          const value = channel[j];
+          if (value < min) min = value;
+          if (value > max) max = value;
+        }
+        cache[i] = { min, max };
+      }
+      track._peakCache = cache;
+    }
+    const source = track._peakCache;
+    const count = Math.max(1, Math.min(Math.floor(buckets), source.length));
+    if (count === source.length) return source;
     const peaks = new Array(count);
+    const block = source.length / count;
     for (let i = 0; i < count; i++) {
-      const from = i * block;
-      const to = Math.min(channel.length, from + block);
+      const from = Math.floor(i * block);
+      const to = Math.max(from + 1, Math.floor((i + 1) * block));
       let min = 1, max = -1;
       for (let j = from; j < to; j++) {
-        const value = channel[j];
-        if (value < min) min = value;
-        if (value > max) max = value;
+        min = Math.min(min, source[j].min);
+        max = Math.max(max, source[j].max);
       }
       peaks[i] = { min, max };
     }
@@ -280,6 +297,7 @@ export class AudioEngine extends EventTarget {
     if (!track || end <= start) return false;
     this._checkpoint();
     track.buffer = this._spliceBuffer(track.buffer, start, end, null);
+    track._peakCache = null;
     this.setSelection(start, start);
     this._emit("trackschange", { tracks: this.tracks });
     this._emit("durationchange", { duration: this.duration });
@@ -292,6 +310,7 @@ export class AudioEngine extends EventTarget {
     if (!track || end <= start) return false;
     this._checkpoint();
     track.buffer = this._sliceBuffer(track.buffer, start, end);
+    track._peakCache = null;
     this.setSelection(0, track.buffer.duration);
     this.seek(0);
     this._emit("trackschange", { tracks: this.tracks });
@@ -305,6 +324,7 @@ export class AudioEngine extends EventTarget {
     this._checkpoint();
     const time = Math.max(0, Math.min(track.buffer.duration, Number(at) || 0));
     track.buffer = this._spliceBuffer(track.buffer, time, time, this.clipboard);
+    track._peakCache = null;
     this.setSelection(time, time + this.clipboard.duration);
     this.seek(time + this.clipboard.duration);
     this._emit("trackschange", { tracks: this.tracks });
@@ -350,6 +370,7 @@ export class AudioEngine extends EventTarget {
     if (!track) return false;
     this._checkpoint();
     const factor = Math.max(0, Math.min(8, Number(gain) || 0));
+    track._peakCache = null;
     for (let c = 0; c < track.buffer.numberOfChannels; c++) {
       const data = track.buffer.getChannelData(c);
       if (this.dsp) this.dsp.gain(data, factor);
@@ -380,6 +401,7 @@ export class AudioEngine extends EventTarget {
     const a = Math.floor(start * rate), b = Math.min(track.buffer.length, Math.floor(end * rate));
     if (b <= a) return false;
     this._checkpoint();
+    track._peakCache = null;
     for (let c = 0; c < track.buffer.numberOfChannels; c++) {
       const data = track.buffer.getChannelData(c);
       const length = b - a;

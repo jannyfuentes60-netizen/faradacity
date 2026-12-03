@@ -183,4 +183,8 @@ engine.addEventListener("playhead", () => { updateReadouts(); redrawWaveforms();
 engine.addEventListener("playstate", event => { playButton.textContent = event.detail.playing ? "Ⅱ" : "▶"; });
 window.addEventListener("resize", redrawWaveforms, { passive: true });
 window.addEventListener("beforeunload", () => engine.destroy());
+engine.enableWasm().then(loaded => {
+  if (loaded) notify("Motor DSP WebAssembly activo");
+  else notify("Motor web activo · WASM pendiente de compilar");
+});
 renderTracks();

@@ -1,3 +1,43 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0a12"><meta name="description" content="Estado de desarrollo de Faradacity Studio."><title>Faradacity Studio — En desarrollo</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0,#302143 0,#171321 34%,#0b0a12 72%);color:#f6f3fb;font-family:"DM Sans",sans-serif}.back{position:fixed;top:25px;left:30px;color:#c5b8db;font-size:11px;text-decoration:none}.back:hover{color:#fff}.shell{width:min(100%,680px);padding:50px 48px 42px;border:1px solid #cdbefd25;border-radius:15px;background:linear-gradient(145deg,#1b1726f5,#111019f7);box-shadow:0 35px 100px #0009;position:relative;overflow:hidden}.shell:after{content:"";position:absolute;width:260px;height:260px;right:-120px;top:-160px;border-radius:50%;background:#9469ed;filter:blur(100px);opacity:.22;pointer-events:none}.brand{display:flex;align-items:center;gap:10px;font:800 12px Manrope,sans-serif;letter-spacing:2px;color:#f3edff}.mark{width:35px;height:35px;border:1px solid #b49aff50;border-radius:9px;display:grid;place-items:center;color:#c3adff;background:#a78bfa18;font-size:19px}.eyebrow{margin-top:46px;color:#c1aaff;font-size:9px;letter-spacing:2px;font-weight:700}.rule{width:42px;height:2px;background:#ffad8c;margin:16px 0 20px}h1{font:800 clamp(35px,8vw,54px)/1.04 Manrope,sans-serif;letter-spacing:-2.6px;margin:0 0 17px}h1 span{color:#c3adff}p{color:#aaa2b5;line-height:1.85;font-size:12px;max-width:500px}.status{display:inline-flex;align-items:center;gap:9px;margin:19px 0 27px;padding:10px 13px;border:1px solid #b49aff38;border-radius:7px;color:#d1c2f7;font-size:9px;letter-spacing:1px;background:#a78bfa0c}.dot{width:6px;height:6px;border-radius:50%;background:#ffad8c;box-shadow:0 0 9px #ff9c70}.actions{display:flex;align-items:center;gap:20px}.primary{display:inline-flex;padding:13px 17px;border-radius:7px;background:linear-gradient(110deg,#8e6be7,#a47bf2);color:#fff;text-decoration:none;font-size:10px;font-weight:700}.footnote{margin-top:35px;padding-top:17px;border-top:1px solid #d2c3ff19;color:#7f778d;font-size:8px;letter-spacing:.7px}@media(max-width:520px){.back{top:18px;left:20px}.shell{padding:34px 24px 28px}.eyebrow{margin-top:36px}.actions{flex-wrap:wrap}.footnote{line-height:1.7}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}</style></head>
-<body><a class="back" href="../">← Volver a Faradacity</a><main class="shell"><div class="brand"><span class="mark">⌁</span> FARADACITY STUDIO</div><div class="eyebrow">ESTADO DEL PROYECTO / 001</div><div class="rule"></div><h1>Estamos dando forma<br>a <span>algo nuevo.</span></h1><p>Faradacity Studio está en desarrollo. Estamos trabajando en la adaptación e integración del motor de audio para construir una experiencia de edición web real. El editor todavía no está disponible.</p><div class="status"><span class="dot"></span> DESARROLLO EN CURSO</div><div class="actions"><a class="primary" href="../">Volver al sitio principal ↗</a></div><div class="footnote">FARADACITY · CREATIVE AUDIO WORKSPACE · 2026</div></main></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090810">
+<meta name="description" content="Faradacity Studio — editor de audio web en desarrollo.">
+<title>Faradacity Studio — Audio Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="editor.css?v=20261202">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">⌁</span><span>FARADACITY <span style="color:#b79aff">STUDIO</span></span></div>
+  <div class="top-actions"><a href="../">← <span class="back-label">Volver al sitio</span></a><button class="btn" id="import">＋ Importar audio</button><input class="file-input" id="audio-files" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a" multiple></div>
+</header>
+<main class="layout">
+  <section class="heading"><div><div class="eyebrow">AUDIO WORKSPACE / PREVIEW 01</div><h1>Tu espacio de edición.</h1><p>Motor web inicial · procesamiento local · sesión temporal</p></div><button class="btn primary" id="export">Exportar WAV ↗</button></section>
+  <section class="workspace">
+    <div class="main-panel">
+      <div class="panel-toolbar">
+        <div class="transport"><button class="btn" id="undo" title="Deshacer">↶ Deshacer</button><button class="btn play primary" id="play" title="Reproducir">▶</button><button class="btn" id="stop" title="Detener">■</button><span class="time-readout" id="time">00:00.00 / 00:00.00</span></div>
+        <div class="transport"><span class="eyebrow">SESIÓN LOCAL</span></div>
+      </div>
+      <div class="tracks-head"><span>PISTAS DE AUDIO</span><span>SELECCIONA ARRASTRANDO SOBRE LA FORMA DE ONDA</span></div>
+      <div class="track-list" id="track-list"></div>
+    </div>
+    <aside class="side-panel">
+      <h2>Edición</h2><p>Selecciona una pista y marca un fragmento de su forma de onda para editarlo.</p>
+      <div class="selection-info">SELECCIÓN<br><span id="selection">00:00.00 → 00:00.00</span><br><button class="btn" id="clear-selection" style="margin-top:8px;min-height:29px">Quitar selección</button></div>
+      <div class="tool-group"><h3>PORTAPAPELES</h3><div class="edit-actions"><button class="btn" id="cut">Cortar</button><button class="btn" id="copy">Copiar</button><button class="btn" id="paste">Pegar</button><button class="btn" id="delete">Eliminar</button></div></div>
+      <div class="tool-group"><h3>PROCESAMIENTO</h3><div class="edit-actions"><button class="btn" id="normalize">Normalizar</button><button class="btn" id="trim">Recortar a selección</button><button class="btn" id="fade-in">Fundido entrada</button><button class="btn" id="fade-out">Fundido salida</button></div></div>
+      <p class="hint">Los cambios se aplican a la pista activa. Usa Deshacer para volver al estado anterior. La sesión permanece en memoria mientras esta pestaña esté abierta.</p>
+    </aside>
+  </section>
+  <footer class="statusbar"><span>● MOTOR WEB ACTIVO</span><span>WAV · MULTIPISTA · EDICIÓN LOCAL</span><span>FARADACITY / 2026</span></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="editor.js?v=20261202"></script>
+</body>
+</html>

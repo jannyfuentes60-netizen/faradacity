@@ -1,0 +1,33 @@
+name: Build Faradacity DSP WebAssembly
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "engine/wasm/**"
+      - "engine/wasm-adapter.js"
+      - ".github/workflows/build-wasm.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.64
+
+      - name: Compile C++ DSP to WebAssembly
+        run: bash engine/wasm/build.sh
+
+      - name: Commit generated browser bundle
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Build Faradacity DSP WebAssembly module"
+          file_pattern: "studio/engine/faradacity-dsp.js studio/engine/faradacity-dsp.wasm"
